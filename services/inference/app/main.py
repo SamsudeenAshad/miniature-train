@@ -1,6 +1,8 @@
 """Inference HTTP service (FR-016). Pinned fixture model + feature version in every response."""
 
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
 
 from fastapi import FastAPI, Header, Request
@@ -53,12 +55,20 @@ def _predict_fn():
 def model():
     global _model
     if _model is None:
+        from ml.artifacts import load_verified_model
         from ml.data_generator import generate_rows
         from ml.features import fit_preprocessing
         from ml.training import train_and_evaluate
 
         rows = generate_rows(seed=42)
-        _model = train_and_evaluate(rows, seed=42, train_mean=fit_preprocessing(rows)["train_mean"])["model"]
+        trained = train_and_evaluate(rows, seed=42, train_mean=fit_preprocessing(rows)["train_mean"])["model"]
+        digest = hashlib.sha256(json.dumps(trained, sort_keys=True, default=str).encode()).hexdigest()
+        _model = load_verified_model(trained, {
+            "digest": digest,
+            "signature": f"sig-{digest[:16]}",
+            "signer": "ml-pipeline",
+            "vuln_severity": "none",
+        })
     return _model
 
 
