@@ -13,7 +13,7 @@ def test_alertmanager_wiring():
     kinds = {d["kind"] for d in docs}
     assert {"Deployment", "ConfigMap", "Service"} <= kinds
     dep = next(d for d in docs if d["kind"] == "Deployment")
-    assert dep["spec"]["template"]["spec"]["containers"][0]["image"] == "prom/alertmanager:v0.27.0"
+    assert dep["spec"]["template"]["spec"]["containers"][0]["image"] == "prom/alertmanager:v0.29.0"
     cfg = yaml.safe_load((TEL / "alertmanager.yaml").read_text())
     assert cfg["route"]["receiver"] == "platform"
     cm = next(d for d in docs if d["kind"] == "ConfigMap")
