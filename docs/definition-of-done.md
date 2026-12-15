@@ -14,5 +14,5 @@ Nine boxes are checked where CI evidence is linked; the rest stay open by design
 - [ ] Rollback restores behavior and reconciles desired state — `tests/test_rollout.py`, AT-08/10; cluster proof pending.
 - [ ] Timed restore checked against digests — `tests/test_backup.py`, AT-20; timed cluster restore pending.
 - [x] Limitations, failed targets, pending SLO, exceptions visible — `docs/platform-status.md`, `docs/acceptance-decisions.md`, `docs/risks.md`; `tests/test_platform_status.py`.
-- [ ] Second contributor repeats setup + demo from docs alone — `docs/operator-guide.md`, `docs/demo-script.md`; process proof pending.
+- [ ] Second contributor repeats setup + demo from docs alone — `docs/operator-guide.md`, `docs/demo-script.md`, `docs/walkthrough.md` (`tests/test_walkthrough.py` pins the checklist); actual second-contributor run not recorded.
 - [x] R1/R2 pilot acceptance recorded; R3 tracked separately — `docs/acceptance-decisions.md`; `tests/test_acceptance.py`.
