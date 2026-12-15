@@ -14,6 +14,15 @@ def test_supply_chain_gates():
         assert residual in web_notes, residual
 
 
+def test_ci_npm_audit_gate():
+    wf = (ROOT / ".github/workflows/ci.yml").read_text()
+    assert "npm audit --prefix apps/web --omit=dev" in wf
+    doc = (ROOT / "docs/supply-chain.md").read_text()
+    assert "npm audit --prefix apps/web --omit=dev" in doc
+    con = (ROOT / "CONTRIBUTING.md").read_text()
+    assert "npm audit --omit=dev" in con
+
+
 def test_requirements_pinned():
     lines = (ROOT / "requirements.txt").read_text().splitlines()
     entries = [ln.strip() for ln in lines if ln.strip() and not ln.strip().startswith("#")]

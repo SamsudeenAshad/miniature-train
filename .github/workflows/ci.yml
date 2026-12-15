@@ -35,6 +35,7 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci --prefix apps/web
+      - run: npm audit --prefix apps/web --omit=dev
       - run: npm run check --prefix apps/web
       - run: npm run test:unit --prefix apps/web
       - run: npm run typecheck --prefix apps/web

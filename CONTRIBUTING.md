@@ -34,4 +34,5 @@
 `typecheck`, `build`). It clones with full
 history (`fetch-depth: 0`) because the release↔tag parity tests need tags —
 a shallow clone fails them with zero tags present. Supply-chain audits
-(`pip-audit`, `npm audit`) run on every push; residuals need a documented home.
+(`pip-audit`, `npm audit --omit=dev`) run on every push; residuals need a
+documented home.
