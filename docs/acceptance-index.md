@@ -1,4 +1,4 @@
-# Acceptance index (AT-01..AT-27 → tests, plus platform sweeps)
+﻿# Acceptance index (AT-01..AT-27 â†’ tests, plus platform sweeps)
 
 ## Acceptance scenarios
 
@@ -16,7 +16,7 @@
 | AT-10 | Abort + reconcile | test_rollout |
 | AT-11 | Drift/labels/retraining | test_observability, test_evidently, test_labels |
 | AT-12 | Telemetry loss/redaction | test_observability, test_telemetry_manifest, test_collector_deploy, test_loki, test_tempo |
-| AT-13 | Anomaly benchmark scoring | test_benchmark, test_aiops, test_harness, test_iforest |
+| AT-13 | Anomaly benchmark scoring | test_benchmark, test_compare, test_aiops, test_harness, test_iforest |
 | AT-14 | Correlation + ranking | test_aiops, test_benchmark |
 | AT-15 | Incident lifecycle + webhook | test_notify, test_lifecycle, test_outbox |
 | AT-16 | Policy/kill-switch denials | test_recovery |
