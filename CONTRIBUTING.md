@@ -36,4 +36,6 @@ history with tags (`fetch-depth: 0`, `fetch-tags: true`) because the
 release↔tag parity tests need the full tag list — a shallow clone or a clone
 without tags fails them. Supply-chain audits
 (`pip-audit`, `npm audit --omit=dev`) run on every push; residuals need a
-documented home.
+documented home. Third-party actions are pinned to the current major
+(`actions/checkout@v7`, `actions/setup-python@v7`, `actions/setup-node@v7`) so
+Node 20 runner deprecation warnings stay out of the build.
