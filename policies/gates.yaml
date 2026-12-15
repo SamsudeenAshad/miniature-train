@@ -12,3 +12,4 @@ required_evidence:
 quality:
   min_improvement: 0.10
   max_series_worsen: 0.05
+  min_validation_n: 1

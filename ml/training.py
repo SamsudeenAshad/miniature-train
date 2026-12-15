@@ -43,16 +43,22 @@ def train_and_evaluate(rows: list[dict], seed: int, train_mean: float) -> dict:
                 actual = int(r["orders"])
                 pred = predict_candidate(orders, pos, r, model)
                 base = seasonal_naive(orders, pos, train_mean)
-                s_abs += abs(actual - pred)
-                s_base += abs(actual - base)
+                err = abs(pred - actual)
+                s_abs += err
+                s_base += abs(base - actual)
+                sq_err += (pred - actual) ** 2
+                abs_err += err
+                base_abs += abs(base - actual)
                 s_n += 1
-            per_series[sid] = {"mae": (s_abs / s_n) if s_n else None, "baseline_mae": (s_base / s_n) if s_n else None, "n": s_n}
-            abs_err += s_abs
-            base_abs += s_base
-            sq_err += 0.0  # rmse from mae fixture; keep field for contract
-            n += s_n
-        mae = abs_err / n if n else 0.0
-        base_mae = base_abs / n if n else 0.0
+                n += 1
+            per_series[sid] = {
+                "mae": (s_abs / s_n) if s_n else None,
+                "baseline_mae": (s_base / s_n) if s_n else None,
+                "n": s_n,
+            }
+        mae = (abs_err / n) if n else None
+        rmse = math.sqrt(sq_err / n) if n else None
+        base_mae = (base_abs / n) if n else None
         return {"mae": mae, "baseline_mae": base_mae, "n": n, "per_series": per_series}
 
     val = score("validation")
@@ -64,11 +70,18 @@ def check_gates(report: dict) -> dict:
     """Policy gates from policies/gates.yaml (ML-003 slice)."""
     val = report["validation"]
     reasons = []
-    if val["baseline_mae"] and val["baseline_mae"] > 0:
+    n = int(val.get("n") or 0)
+    if n < _QUALITY["min_validation_n"]:
+        reasons.append(f"insufficient_validation_volume:{n}")
+    if val.get("mae") is None:
+        reasons.append("missing_mae")
+    if not val.get("baseline_mae") or val["baseline_mae"] <= 0:
+        reasons.append("missing_baseline")
+    if val.get("baseline_mae") and val["baseline_mae"] > 0 and val.get("mae") is not None:
         improvement = (val["baseline_mae"] - val["mae"]) / val["baseline_mae"]
         if improvement < _QUALITY["min_improvement"]:
             reasons.append(f"insufficient_improvement:{improvement:.3f}")
-    for sid, s in val["per_series"].items():
+    for sid, s in val.get("per_series", {}).items():
         if s["mae"] is None or s["baseline_mae"] in (None, 0):
             continue
         worsen = (s["mae"] - s["baseline_mae"]) / s["baseline_mae"]
