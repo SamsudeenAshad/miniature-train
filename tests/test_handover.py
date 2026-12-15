@@ -41,7 +41,8 @@ def test_handover_docs_present():
 def test_readme_documents_verification_command():
     readme = (ROOT / "README.md").read_text()
     assert "python -m pytest -q" in readme
-    for cmd in ("npm ci", "npm run typecheck", "npm run check", "npm run build", "pip_audit"):
+    for cmd in ("npm ci", "npm run typecheck", "npm run check", "npm run test:unit",
+                "npm run build", "pip_audit"):
         assert cmd in readme, cmd
     for cmd in ("ml.data_generator", "ml.validate_cli", "ml.snapshot_cli"):
         assert cmd in readme, cmd
@@ -61,3 +62,11 @@ def test_contributing_names_active_branches():
     doc = (ROOT / "CONTRIBUTING.md").read_text()
     assert "`dev/round2`" in doc
     assert "dev/rolling" not in doc
+
+
+def test_ci_gates_match_docs():
+    wf = (ROOT / ".github/workflows/ci.yml").read_text()
+    assert "npm run test:unit --prefix apps/web" in wf
+    assert "npm test --prefix apps/web" not in wf
+    con = (ROOT / "CONTRIBUTING.md").read_text()
+    assert "`test:unit`" in con
