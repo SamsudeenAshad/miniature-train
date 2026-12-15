@@ -31,6 +31,8 @@ def test_gitignore_guards_generated():
     blob = (ROOT / ".gitignore").read_text()
     for pat in ("data/", "artifacts/", "node_modules/", "dist/", ".venv/", ".env", "*.pem"):
         assert pat in blob, pat
-    for path in ("data", "apps/web/dist", "apps/web/node_modules"):
+    # Trailing slash forces directory matching: on a clean CI checkout these
+    # generated directories do not exist, so bare paths are treated as files.
+    for path in ("data/", "apps/web/dist/", "apps/web/node_modules/"):
         r = subprocess.run(["git", "check-ignore", "-q", path], cwd=ROOT)
         assert r.returncode == 0, path

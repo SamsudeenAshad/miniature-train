@@ -68,5 +68,7 @@ def test_ci_gates_match_docs():
     wf = (ROOT / ".github/workflows/ci.yml").read_text()
     assert "npm run test:unit --prefix apps/web" in wf
     assert "npm test --prefix apps/web" not in wf
+    assert "fetch-depth: 0" in wf and "fetch-tags: true" in wf
     con = (ROOT / "CONTRIBUTING.md").read_text()
     assert "`test:unit`" in con
+    assert "`fetch-tags: true`" in con
