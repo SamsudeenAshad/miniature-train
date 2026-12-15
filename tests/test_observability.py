@@ -32,10 +32,18 @@ def test_drift_and_proposal_gates():
     assert shifted["status"] == "drift"
     low = drift_report([10.0] * 600, [13.0] * 100, "orders")
     assert low["status"] == "insufficient-data"
+    missing = drift_report([], [13.0] * 600, "orders")
+    assert missing["status"] == "missing-evidence"
+    stale = drift_report([10.0] * 600, [13.0] * 600, "orders", current_stale=True)
+    assert stale["status"] == "stale-evidence"
     ok = retraining_eligible("drift", joined_labels=600, coverage=0.9, hours_since_last=30)
     assert ok["eligible"] is True and ok["auto_promote"] is False
     cool = retraining_eligible("drift", joined_labels=600, coverage=0.9, hours_since_last=2)
     assert cool["eligible"] is False
+    for bad in ("insufficient-data", "missing-evidence", "stale-evidence"):
+        blocked = retraining_eligible(bad, joined_labels=600, coverage=0.9, hours_since_last=30)
+        assert blocked["eligible"] is False
+        assert f"unusable_evidence:{bad}" in blocked["reasons"]
 
 
 def test_drift_bounds_come_from_adapter():

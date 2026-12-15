@@ -14,7 +14,14 @@ MIN_LABEL_COVERAGE = 0.8
 COOLDOWN_H = 24
 
 
-def drift_report(reference: list[float], current: list[float], name: str) -> dict:
+def drift_report(reference: list[float], current: list[float], name: str,
+                 *, reference_stale: bool = False, current_stale: bool = False) -> dict:
+    if reference_stale or current_stale:
+        return {"metric": name, "status": "stale-evidence",
+                "reference_stale": reference_stale, "current_stale": current_stale}
+    if not reference or not current:
+        return {"metric": name, "status": "missing-evidence",
+                "reference_n": len(reference), "window_n": len(current)}
     if len(current) < MIN_OBS:
         return {"metric": name, "status": "insufficient-data", "n": len(current)}
     ref_mean = sum(reference) / len(reference)
@@ -32,7 +39,9 @@ def drift_report(reference: list[float], current: list[float], name: str) -> dic
 
 def retraining_eligible(drift_status: str, joined_labels: int, coverage: float, hours_since_last: float) -> dict:
     reasons = []
-    if drift_status not in ("drift", "quality_drop"):
+    if drift_status in ("stale-evidence", "missing-evidence", "insufficient-data"):
+        reasons.append(f"unusable_evidence:{drift_status}")
+    elif drift_status not in ("drift", "quality_drop"):
         reasons.append("no_trigger")
     if joined_labels < MIN_OBS:
         reasons.append("insufficient_labels")
