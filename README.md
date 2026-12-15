@@ -28,6 +28,7 @@ Requires Python 3.13 (CPU-only, no GPU) and Node 22 for the console.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+python -m pip install pip-audit==2.10.1
 python -m pytest -q
 python -m pip_audit -r requirements.txt
 python -m ml.data_generator --seed 42 --out data/demand.csv --manifest data/manifest.json
