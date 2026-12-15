@@ -40,10 +40,11 @@ cd apps/web
 npm ci
 npm run typecheck
 npm run check
+npm run test:unit
 npm run build
 ```
 
-Verification (NFR-013): `python -m pytest -q` plus the four web commands above
+Verification (NFR-013): `python -m pytest -q` plus the five web commands above
 must pass on a fresh checkout.
 
 ## Local stack (needs Docker)
