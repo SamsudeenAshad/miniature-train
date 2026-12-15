@@ -32,7 +32,8 @@
 
 `ci.yml` runs pytest, pip-audit, and the web gates (`check`, `test:unit`,
 `typecheck`, `build`). It clones with full
-history (`fetch-depth: 0`) because the release↔tag parity tests need tags —
-a shallow clone fails them with zero tags present. Supply-chain audits
+history with tags (`fetch-depth: 0`, `fetch-tags: true`) because the
+release↔tag parity tests need the full tag list — a shallow clone or a clone
+without tags fails them. Supply-chain audits
 (`pip-audit`, `npm audit --omit=dev`) run on every push; residuals need a
 documented home.
