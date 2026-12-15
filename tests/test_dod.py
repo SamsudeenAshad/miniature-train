@@ -10,10 +10,10 @@ def test_dod_items_present_and_honest():
     lines = doc.splitlines()
     checked = [line for line in lines if line.startswith("- [x]")]
     unchecked = [line for line in lines if line.startswith("- [ ]")]
-    assert len(checked) == 7, checked
-    assert len(unchecked) == 6, unchecked
-    for phrase in ("Source, config,", "lineage traversable + exportable", "Learned AIOps compared",
-                   "Grouping/diagnosis", "No prohibited", "Limitations,", "R1/R2"):
+    assert len(checked) == 8, checked
+    assert len(unchecked) == 5, unchecked
+    for phrase in ("Source, config,", "lineage traversable + exportable", "Serving package pinned, trusted, reproducible, schema-compatible",
+                   "Learned AIOps compared", "Grouping/diagnosis", "No prohibited", "Limitations,", "R1/R2"):
         assert any(phrase in line for line in checked), phrase
     for line in checked:
         assert "`tests/" in line or "`docs/" in line or "`git " in line, line
