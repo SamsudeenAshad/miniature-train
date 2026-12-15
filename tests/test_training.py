@@ -42,7 +42,20 @@ def test_gate_thresholds_come_from_policy():
 
     doc = yaml.safe_load((ROOT / "policies/gates.yaml").read_text())["quality"]
     assert t._QUALITY == doc
-    assert doc == {"min_improvement": 0.10, "max_series_worsen": 0.05}
+    assert doc == {"min_improvement": 0.10, "max_series_worsen": 0.05,
+                   "min_validation_n": 1}
+
+
+def test_gates_fail_closed_on_missing_evidence():
+    assert check_gates({"validation": {"mae": 0, "baseline_mae": 0, "n": 0, "per_series": {}}}) == {
+        "pass": False,
+        "reasons": ["insufficient_validation_volume:0", "missing_baseline"],
+    }
+    missing = check_gates({"validation": {"mae": None, "baseline_mae": None, "n": 0, "per_series": {}}})
+    assert missing["pass"] is False
+    assert "insufficient_validation_volume:0" in missing["reasons"]
+    assert "missing_mae" in missing["reasons"]
+    assert "missing_baseline" in missing["reasons"]
 
 
 def test_registry_alias_does_not_move_running():

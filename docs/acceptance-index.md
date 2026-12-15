@@ -1,4 +1,4 @@
-﻿# Acceptance index (AT-01..AT-27 â†’ tests, plus platform sweeps)
+# Acceptance index (AT-01..AT-27 → tests, plus platform sweeps)
 
 ## Acceptance scenarios
 
