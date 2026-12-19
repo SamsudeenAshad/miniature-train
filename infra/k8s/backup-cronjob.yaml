@@ -22,7 +22,7 @@ spec:
           automountServiceAccountToken: false
           containers:
             - name: backup
-              image: ghcr.io/samsudeenashad/miniature-train/backup:v0.29.0
+              image: ghcr.io/samsudeenashad/miniature-train/backup:v0.29.0@sha256:13c563f3ad0ad42ea94e69d7a6ff25c79ee3fca62d9c8987d5ab9de6a5f721a5
               args: ["--rpo-hours=24", "--retain=30"]
               resources:
                 requests:

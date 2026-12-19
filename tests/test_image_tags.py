@@ -13,18 +13,20 @@ def _images():
         for d in yaml.safe_load_all(f.read_text()):
             if not d:
                 continue
-            for key in ("containers",):
+            try:
+                containers = d["spec"]["template"]["spec"]["containers"]
+            except (KeyError, TypeError):
                 try:
-                    containers = d["spec"]["template"]["spec"][key]
+                    containers = d["spec"]["jobTemplate"]["spec"]["template"]["spec"]["containers"]
                 except (KeyError, TypeError):
                     try:
                         containers = d["spec"]["templates"]
                         containers = [t.get("container", {}) for t in containers if isinstance(t, dict)]
                     except (KeyError, TypeError):
                         continue
-                for c in containers:
-                    if isinstance(c, dict) and "image" in c:
-                        imgs.append((str(f.relative_to(ROOT)), c["image"]))
+            for c in containers:
+                if isinstance(c, dict) and "image" in c:
+                    imgs.append((str(f.relative_to(ROOT)), c["image"]))
     for f in (ROOT / "infra/docker").glob("*.Dockerfile"):
         for line in f.read_text().splitlines():
             if line.startswith("FROM"):
@@ -38,6 +40,19 @@ def test_no_floating_tags():
 
 
 def test_first_party_tags_uniform():
+    import re
+
     ours = [(f, i) for f, i in _images() if i.startswith("ghcr.io/samsudeenashad/miniature-train/")]
     assert ours, "no first-party images found"
-    assert all(i.endswith(":v0.29.0") for _, i in ours), ours
+    pattern = re.compile(
+        r"^ghcr\.io/samsudeenashad/miniature-train/([a-z-]+):v0\.29\.0@sha256:[0-9a-f]{64}$"
+    )
+    components = set()
+    digests = set()
+    for _, image in ours:
+        m = pattern.match(image)
+        assert m, image
+        components.add(m.group(1))
+        digests.add(image.split("@", 1)[1])
+    assert components == {"backup", "console", "control-api", "inference", "training"}
+    assert len(digests) == len(ours), "each first-party image pins its own digest"

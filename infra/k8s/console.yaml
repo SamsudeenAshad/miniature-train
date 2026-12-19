@@ -19,7 +19,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: nginx
-          image: ghcr.io/samsudeenashad/miniature-train/console:v0.29.0
+          image: ghcr.io/samsudeenashad/miniature-train/console:v0.29.0@sha256:94d49baf002057fd1590ee926cc8f861586bb7e8246dc9fc54229899ccacc12d
           ports:
             - containerPort: 8080
           volumeMounts:
