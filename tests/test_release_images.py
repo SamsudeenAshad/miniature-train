@@ -49,6 +49,15 @@ def test_publishes_versioned_ghcr_tags_only():
     assert "::error title=release-images" in text
 
 
+def test_registry_evidence_indexed():
+    evidence = (ROOT / "docs/evidence-index.md").read_text()
+    assert ".github/workflows/release-images.yml" in evidence
+    assert "infra/image_digests.py" in evidence
+    assert "v0.29.0" in evidence
+    status = (ROOT / "docs/platform-status.md").read_text()
+    assert "release-images" in status and "GHCR" in status
+
+
 def test_workflow_yaml_parses_and_no_floating_actions():
     wf, _ = _wf()
     steps = wf["jobs"]["publish"]["steps"]
