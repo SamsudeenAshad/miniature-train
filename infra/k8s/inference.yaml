@@ -21,7 +21,7 @@ spec:
       serviceAccountName: inference
       containers:
         - name: server
-          image: ghcr.io/samsudeenashad/miniature-train/inference:v0.29.0
+          image: ghcr.io/samsudeenashad/miniature-train/inference:v0.29.0@sha256:f3a73fbe5fbf3a41af92615f8a978bf43efd938750a03f6eb31804e0444d5c5a
           ports:
             - containerPort: 8000
           readinessProbe:

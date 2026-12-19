@@ -10,6 +10,10 @@
   `ghcr.io/samsudeenashad/miniature-train/<component>:<version>` on version-tag
   pushes (components: backup, console, control-api, executor, inference,
   training). Only version-tag refs are accepted; no floating tags are pushed.
+- First-party deployment manifests pin immutable tag+digest references
+  (`ghcr.io/samsudeenashad/miniature-train/<component>:vX.Y.Z@sha256:<digest>`),
+  recorded from the GHCR release-images build; an image rebuild is a new digest
+  and therefore a new bump commit.
 - The local environment has no container runtime, so image builds and pushes are
   CI-only and not verified locally. `git log` on `infra/k8s` remains the tag
   audit trail.

@@ -40,7 +40,7 @@ spec:
       retryStrategy:
         limit: 2
       container:
-        image: ghcr.io/samsudeenashad/miniature-train/training:v0.29.0
+        image: ghcr.io/samsudeenashad/miniature-train/training:v0.29.0@sha256:eb8f988bc4ca8eec294bb2f82b057ff5acddefa3a4c46184d19c2c2f4f937c31
         command: [python, -m, workers.training.runner]
         args: ["--stage", "{{inputs.parameters.stage}}"]
         resources:

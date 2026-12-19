@@ -20,7 +20,7 @@ spec:
       serviceAccountName: control-api
       containers:
         - name: api
-          image: ghcr.io/samsudeenashad/miniature-train/control-api:v0.29.0
+          image: ghcr.io/samsudeenashad/miniature-train/control-api:v0.29.0@sha256:b036e83f4ca53e237a40b8ffecae199a55cbeb358ec9a00d48c621f36c18f120
           env:
             - name: POSTGRES_HOST
               value: db
