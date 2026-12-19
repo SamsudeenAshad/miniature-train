@@ -45,6 +45,8 @@ def test_publishes_versioned_ghcr_tags_only():
     assert ":latest" not in text
     assert "actions/checkout@v7" in text
     assert "packages: write" in text
+    assert "for attempt in 1 2 3" in text
+    assert "::error title=release-images" in text
 
 
 def test_workflow_yaml_parses_and_no_floating_actions():
