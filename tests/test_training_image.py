@@ -17,4 +17,4 @@ def test_training_image_matches_workflow():
     wf = yaml.safe_load((ROOT / "infra/workflows/training-dag.yaml").read_text())
     step = next(t for t in wf["spec"]["templates"] if t["name"] == "step")
     assert step["container"]["command"] == ["python", "-m", "workers.training.runner"]
-    assert step["container"]["image"].startswith("miniature-train/training:")
+    assert step["container"]["image"].startswith("ghcr.io/samsudeenashad/miniature-train/training:")

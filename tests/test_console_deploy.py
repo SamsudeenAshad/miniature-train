@@ -11,5 +11,5 @@ def test_console_serves():
     docs = list(yaml.safe_load_all((ROOT / "console.yaml").read_text()))
     dep = next(d for d in docs if d["kind"] == "Deployment")
     c = dep["spec"]["template"]["spec"]["containers"][0]
-    assert c["image"].startswith("miniature-train/console:")
+    assert c["image"].startswith("ghcr.io/samsudeenashad/miniature-train/console:")
     assert "readinessProbe" in c and "livenessProbe" in c
