@@ -50,11 +50,25 @@ jobs:
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Build and push
         run: |
-          docker build \
-            --file "${{ matrix.dockerfile }}" \
-            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
-            --label "org.opencontainers.image.version=${{ steps.meta.outputs.version }}" \
-            --label "org.opencontainers.image.revision=${{ steps.meta.outputs.revision }}" \
-            --tag "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}" \
-            .
-          docker push "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}"
+          set +e
+          image="${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}"
+          log="build-${{ matrix.name }}.log"
+          ok=0
+          for attempt in 1 2 3; do
+            echo "=== attempt ${attempt} ===" >> "$log"
+            docker build \
+              --file "${{ matrix.dockerfile }}" \
+              --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+              --label "org.opencontainers.image.version=${{ steps.meta.outputs.version }}" \
+              --label "org.opencontainers.image.revision=${{ steps.meta.outputs.revision }}" \
+              --tag "$image" \
+              . >> "$log" 2>&1 && docker push "$image" >> "$log" 2>&1 && ok=1 && break
+            sleep $((attempt * 10))
+          done
+          tail -n 40 "$log"
+          if [ "$ok" -ne 1 ]; then
+            while IFS= read -r line; do
+              echo "::error title=release-images ${{ matrix.name }}::${line}"
+            done < <(tail -n 12 "$log" | tr -d '\r')
+            exit 1
+          fi
