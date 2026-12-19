@@ -14,6 +14,10 @@
   (`ghcr.io/samsudeenashad/miniature-train/<component>:vX.Y.Z@sha256:<digest>`),
   recorded from the GHCR release-images build; an image rebuild is a new digest
   and therefore a new bump commit.
+- Digest refresh is scripted: after `release-images` succeeds for a version,
+  `python infra/image_digests.py --version vX.Y.Z --write` resolves each GHCR
+  manifest digest and rewrites the manifests; `--check` verifies the committed
+  pins match the registry (network required, CI-runnable).
 - The local environment has no container runtime, so image builds and pushes are
   CI-only and not verified locally. `git log` on `infra/k8s` remains the tag
   audit trail.
