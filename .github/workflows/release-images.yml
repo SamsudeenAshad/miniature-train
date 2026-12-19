@@ -1,0 +1,60 @@
+name: release-images
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: backup
+            dockerfile: infra/docker/backup.Dockerfile
+          - name: console
+            dockerfile: infra/docker/web.Dockerfile
+          - name: control-api
+            dockerfile: infra/docker/control-api.Dockerfile
+          - name: executor
+            dockerfile: infra/docker/executor.Dockerfile
+          - name: inference
+            dockerfile: infra/docker/inference.Dockerfile
+          - name: training
+            dockerfile: infra/docker/training.Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+      - name: Derive image reference
+        id: meta
+        run: |
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "release-images must run on a version tag, got ${GITHUB_REF_NAME}" >&2
+            exit 1
+          fi
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "image=ghcr.io/${owner}/miniature-train/${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+          echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          echo "revision=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push
+        run: |
+          docker build \
+            --file "${{ matrix.dockerfile }}" \
+            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            --label "org.opencontainers.image.version=${{ steps.meta.outputs.version }}" \
+            --label "org.opencontainers.image.revision=${{ steps.meta.outputs.revision }}" \
+            --tag "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}" \
+            .
+          docker push "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}"

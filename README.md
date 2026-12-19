@@ -59,6 +59,26 @@ docker compose -f infra/docker-compose.yml up --build
 Local scope: database, both APIs, and console. Telemetry, delivery, and
 workflows run on the cluster profiles, not in compose.
 
+## Release images (GHCR)
+
+Pushing a version tag (`v*.*.*`) runs `.github/workflows/release-images.yml`,
+which builds every `infra/docker/*.Dockerfile` and publishes to GitHub Container
+Registry. Images can also be built with **Actions → release-images → Run
+workflow** while selecting the version tag as the ref.
+
+| Component | Image |
+|-----------|-------|
+| backup | `ghcr.io/samsudeenashad/miniature-train/backup:v0.29.0` |
+| console | `ghcr.io/samsudeenashad/miniature-train/console:v0.29.0` |
+| control-api | `ghcr.io/samsudeenashad/miniature-train/control-api:v0.29.0` |
+| executor | `ghcr.io/samsudeenashad/miniature-train/executor:v0.29.0` |
+| inference | `ghcr.io/samsudeenashad/miniature-train/inference:v0.29.0` |
+| training | `ghcr.io/samsudeenashad/miniature-train/training:v0.29.0` |
+
+Registry page: https://github.com/SamsudeenAshad/miniature-train/pkgs/container/miniature-train%2Fcontrol-api
+(swap `control-api` for any component). Packages are created by the workflow;
+this local environment has no container runtime.
+
 ## Status
 
 Shipped through v0.29.0: reproducible data → training → registry → HTTP services

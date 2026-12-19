@@ -10,5 +10,10 @@
   dependency change; they do not ship (production is static nginx) and live in
   `apps/web/SECURITY.md`.
 - Images: every tag pinned, swept by `test_image_tags.py`; first-party tags advance
-  uniformly with releases.
+  uniformly with releases. `.github/workflows/release-images.yml` builds every
+  `infra/docker/*.Dockerfile` on a `v*.*.*` tag push (or manual dispatch on a
+  version tag) and pushes
+  `ghcr.io/<owner>/miniature-train/<component>:<version>` to GHCR using the
+  workflow `GITHUB_TOKEN` with `packages: write`. Local environments without a
+  container runtime do not build images; the registry is populated by CI.
 - Residuals are documented with scope and revisit condition — never silently accepted.
