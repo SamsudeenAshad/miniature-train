@@ -4,4 +4,11 @@
 - `miniature-train/*` images advance one release at a time, all together, in a
   single bump commit (uniformity enforced by `test_first_party_tags_uniform`).
 - Third-party images pin full upstream versions (e.g. `postgres:16.4`).
-- CI does not verify registries; `git log` on `infra/k8s` is the audit trail.
+- GHCR publishing: `.github/workflows/release-images.yml` builds all
+  `infra/docker/*.Dockerfile` and pushes
+  `ghcr.io/samsudeenashad/miniature-train/<component>:<version>` on version-tag
+  pushes (components: backup, console, control-api, executor, inference,
+  training). Only version-tag refs are accepted; no floating tags are pushed.
+- The local environment has no container runtime, so image builds and pushes are
+  CI-only and not verified locally. `git log` on `infra/k8s` remains the tag
+  audit trail.
